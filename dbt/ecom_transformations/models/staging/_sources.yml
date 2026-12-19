@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: ecom
+    description: "E-commerce sales data"
+    database: ecom_sales
+    schema: raw
+
+    tables:
+      - name: customers
+        description: "Customer information"
+
+      - name: products
+        description: "Product catalog"
+
+      - name: orders
+        description: "Customer orders"
+
+      - name: order_items
+        description: "Individual order lines"
+
+      - name: payments
+        description: "Payment transactions"
+
+      - name: returns
+        description: "Product returns and refunds"
+
+      - name: campaigns
+        description: "Marketing campaigns"
+
+      - name: daily_targets
+        description: "Daily sales targets"

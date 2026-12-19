@@ -19,3 +19,11 @@ __pycache__/
 
 # VS Code local settings
 .vscode/
+
+# dbt generated files
+**/target/
+**/dbt_packages/
+**/logs/
+
+# Keep the example environment configuration
+!.env.example
