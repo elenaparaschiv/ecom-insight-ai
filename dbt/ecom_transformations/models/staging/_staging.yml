@@ -1,0 +1,148 @@
+version: 2
+
+# EcomInsight AI - staging model tests
+# These tests validate staging outputs. Source-level integrity tests live in _sources.yml.
+models:
+  - name: stg_ecom__customers
+    description: "Standardized customers; one row per customer."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: country
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SE", "NO", "DK", "FI", "DE"]
+      - name: acquisition_channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  ["Organic", "Paid Search", "Paid Social", "Email", "Direct"]
+
+  - name: stg_ecom__products
+    description: "Standardized product catalog; one row per product."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Electronics", "Home", "Fashion", "Beauty", "Sports"]
+
+  - name: stg_ecom__orders
+    description: "Standardized orders; one row per order, including cancelled and failed orders."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_date
+        data_tests:
+          - not_null
+      - name: country
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SE", "NO", "DK", "FI", "DE"]
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  ["Organic", "Paid Search", "Paid Social", "Email", "Direct"]
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["completed", "cancelled", "failed"]
+
+  - name: stg_ecom__order_items
+    description: "Standardized order lines; one row per order item."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: quantity
+        data_tests:
+          - not_null
+      - name: unit_price
+        data_tests:
+          - not_null
+      - name: discount_amount
+        data_tests:
+          - not_null
+
+  - name: stg_ecom__payments
+    description: "Standardized payment transactions; one row per payment."
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: payment_date
+        data_tests:
+          - not_null
+      - name: payment_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["captured", "voided"]
+
+  - name: stg_ecom__returns
+    description: "Standardized returns; one row per return record."
+    columns:
+      - name: return_id
+        data_tests:
+          - unique
+          - not_null
+      - name: return_date
+        data_tests:
+          - not_null
+      - name: return_reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["size", "damaged", "changed_mind", "other"]
+
+  - name: stg_ecom__campaigns
+    description: "Standardized campaigns; one row per campaign."
+    columns:
+      - name: campaign_id
+        data_tests:
+          - unique
+          - not_null
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Paid Search", "Paid Social"]
+
+  - name: stg_ecom__daily_targets
+    description: "Standardized daily targets; one row per date."
+    columns:
+      - name: target_date
+        data_tests:
+          - unique
+          - not_null
+      - name: target_orders
+        data_tests:
+          - not_null
+      - name: target_net_sales
+        data_tests:
+          - not_null
