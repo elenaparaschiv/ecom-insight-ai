@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: int_returns_by_order_item
+    description: >
+      Aggregates returns to one row per returned order item
+      to prevent duplicated financial amounts during joins.
+
+    columns:
+      - name: order_item_id
+        description: "Unique returned order item identifier"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: total_returned_qty
+        description: "Total units returned for the order item"
+        data_tests:
+          - not_null
+
+      - name: total_refund_amount
+        description: "Total refunded amount for the order item"
+        data_tests:
+          - not_null
+
+  - name: int_order_items_enriched
+    description: >
+      Enriches order items with order, product and return
+      information and calculates financial metrics.
+
+    columns:
+      - name: order_item_id
+        description: "Unique order item identifier"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        description: "Associated order identifier"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_ecom__orders')
+                field: order_id
+
+      - name: product_id
+        description: "Associated product identifier"
+        data_tests:
+          - not_null
+
+      - name: net_revenue
+        description: "Sales after discounts and refunds"
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: "Net revenue minus estimated COGS"
+        data_tests:
+          - not_null
+
+  - name: int_orders_aggregated
+    description: >
+      Aggregates order-item financial metrics to the
+      order grain for business reporting.
+
+    columns:
+      - name: order_id
+        description: "Unique order identifier"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: "Customer associated with the order"
+        data_tests:
+          - not_null
+
+      - name: gross_sales
+        description: "Total gross sales for the order"
+        data_tests:
+          - not_null
+
+      - name: sales_amount
+        description: "Sales after discounts"
+        data_tests:
+          - not_null
+
+      - name: refunds
+        description: "Refunds associated with completed orders"
+        data_tests:
+          - not_null
+
+      - name: net_revenue
+        description: "Sales after discounts and refunds"
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: "Estimated gross profit"
+        data_tests:
+          - not_null
