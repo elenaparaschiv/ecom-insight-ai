@@ -7,26 +7,156 @@ sources:
     schema: raw
 
     tables:
+      # ============================================================
+      # CUSTOMERS
+      # ============================================================
+
       - name: customers
         description: "Customer information"
+        columns:
+          - name: customer_id
+            description: "Unique customer identifier"
+            data_tests:
+              - unique
+              - not_null
+
+      # ============================================================
+      # PRODUCTS
+      # ============================================================
 
       - name: products
         description: "Product catalog"
+        columns:
+          - name: product_id
+            description: "Unique product identifier"
+            data_tests:
+              - unique
+              - not_null
+
+      # ============================================================
+      # ORDERS
+      # ============================================================
 
       - name: orders
         description: "Customer orders"
+        columns:
+          - name: order_id
+            description: "Unique order identifier"
+            data_tests:
+              - unique
+              - not_null
+
+          - name: customer_id
+            description: "Customer placing the order"
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('ecom', 'customers')
+                    field: customer_id
+
+          - name: order_status
+            description: "Order status"
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values:
+                      - completed
+                      - cancelled
+                      - failed
+
+      # ============================================================
+      # ORDER ITEMS
+      # ============================================================
 
       - name: order_items
         description: "Individual order lines"
+        columns:
+          - name: order_item_id
+            description: "Unique order line identifier"
+            data_tests:
+              - unique
+              - not_null
+
+          - name: order_id
+            description: "Order associated with the line"
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('ecom', 'orders')
+                    field: order_id
+
+          - name: product_id
+            description: "Product purchased"
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('ecom', 'products')
+                    field: product_id
+
+      # ============================================================
+      # PAYMENTS
+      # ============================================================
 
       - name: payments
         description: "Payment transactions"
+        columns:
+          - name: payment_id
+            description: "Unique payment identifier"
+            data_tests:
+              - unique
+              - not_null
+
+          - name: order_id
+            description: "Order associated with the payment"
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('ecom', 'orders')
+                    field: order_id
+
+      # ============================================================
+      # RETURNS
+      # ============================================================
 
       - name: returns
         description: "Product returns and refunds"
+        columns:
+          - name: return_id
+            description: "Unique return identifier"
+            data_tests:
+              - unique
+              - not_null
+
+          - name: order_item_id
+            description: "Order item associated with the return"
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('ecom', 'order_items')
+                    field: order_item_id
+
+      # ============================================================
+      # CAMPAIGNS
+      # ============================================================
 
       - name: campaigns
         description: "Marketing campaigns"
+        columns:
+          - name: campaign_id
+            description: "Unique campaign identifier"
+            data_tests:
+              - unique
+              - not_null
+
+      # ============================================================
+      # DAILY TARGETS
+      # ============================================================
 
       - name: daily_targets
         description: "Daily sales targets"
