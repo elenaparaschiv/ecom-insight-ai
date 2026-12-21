@@ -197,21 +197,69 @@ models:
         data_tests:
           - not_null
 
+  # ==========================================================
+  # FACT: ORDERS
+  #
+  # Purpose:
+  #   Order-level financial and operational analysis.
+  #
+  # Grain:
+  #   One row per order.
+  #
+  # Semantic model:
+  #   orders
+  #
+  # Business rules:
+  #   Preserve calculations from int_orders_aggregated.
+  #   Metrics include all order statuses unless explicitly filtered.
+  # ==========================================================
+
   - name: fct_orders
     description: >
-      Order-level fact table containing aggregated
-      financial and operational metrics.
-      One row per order.
+      Order-level fact table containing aggregated financial
+      and operational metrics.
+
+      Grain: One row per order.
+
+      Source model: int_orders_aggregated.
+
+    # ----------------------------------------------------------
+    # SEMANTIC MODEL CONFIGURATION
+    # ----------------------------------------------------------
+
+    semantic_model:
+      enabled: true
+      name: orders
+
+    agg_time_dimension: order_date
+
+    # ----------------------------------------------------------
+    # COLUMNS, ENTITIES AND DIMENSIONS
+    # ----------------------------------------------------------
 
     columns:
+      # PRIMARY ENTITY
+
       - name: order_id
         description: "Unique order identifier"
+
+        entity:
+          name: order
+          type: primary
+
         data_tests:
           - unique
           - not_null
 
+      # FOREIGN ENTITIES
+
       - name: customer_id
         description: "Customer identifier"
+
+        entity:
+          name: customer
+          type: foreign
+
         data_tests:
           - not_null
           - relationships:
@@ -219,13 +267,36 @@ models:
                 to: ref('dim_customers')
                 field: customer_id
 
+      - name: campaign_id
+        description: >
+          Marketing campaign associated with the order.
+          May be null when no campaign is associated.
+
+        entity:
+          name: campaign
+          type: foreign
+
+      # TIME DIMENSION
+
       - name: order_date
         description: "Order date"
+
+        granularity: day
+
+        dimension:
+          type: time
+
         data_tests:
           - not_null
 
+      # CATEGORICAL DIMENSIONS
+
       - name: order_status
         description: "Order status"
+
+        dimension:
+          type: categorical
+
         data_tests:
           - not_null
           - accepted_values:
@@ -235,40 +306,164 @@ models:
                   - cancelled
                   - failed
 
+      - name: country
+        description: "Country associated with the order"
+
+        dimension:
+          type: categorical
+
+      - name: channel
+        description: "Sales acquisition channel"
+
+        dimension:
+          type: categorical
+
+      # OPERATIONAL COLUMNS
+
+      - name: total_items
+        description: "Number of order lines"
+
+      - name: total_units
+        description: "Number of purchased units"
+
+      # FINANCIAL COLUMNS
+
       - name: gross_sales
         description: "Total gross sales"
+
         data_tests:
           - not_null
 
       - name: discounts
         description: "Discounts for completed orders"
+
         data_tests:
           - not_null
 
       - name: sales_amount
         description: "Sales after discounts"
+
         data_tests:
           - not_null
 
       - name: refunds
         description: "Refunds associated with completed orders"
+
         data_tests:
           - not_null
 
       - name: net_revenue
         description: "Net revenue"
+
         data_tests:
           - not_null
 
       - name: estimated_cogs
         description: "Estimated product costs"
+
         data_tests:
           - not_null
 
       - name: estimated_gross_profit
         description: "Estimated gross profit"
+
         data_tests:
           - not_null
+
+    # ----------------------------------------------------------
+    # BUSINESS METRICS
+    #
+    # Latest dbt MetricFlow specification:
+    # - No measures block
+    # - No type_params block
+    # - Simple metrics defined directly on the model
+    # ----------------------------------------------------------
+
+    metrics:
+      - name: total_orders
+        label: Total Orders
+
+        description: >
+          Counts all orders, including completed,
+          cancelled and failed orders.
+
+          Uses order_id from fct_orders.
+
+        type: simple
+        agg: count
+        expr: order_id
+
+        config:
+          meta:
+            business_domain: sales
+            grain: order
+            synonyms:
+              - order count
+              - number of orders
+
+      - name: total_gross_sales
+        label: Total Gross Sales
+
+        description: >
+          Sum of gross sales before discounts.
+
+          Uses the existing gross_sales calculation
+          from fct_orders.
+
+        type: simple
+        agg: sum
+        expr: gross_sales
+
+        config:
+          meta:
+            business_domain: sales
+            synonyms:
+              - gross revenue
+              - sales before discounts
+
+      - name: total_net_revenue
+        label: Total Net Revenue
+
+        description: >
+          Sum of net revenue after discounts and refunds.
+
+          Uses the existing net_revenue calculation
+          from fct_orders.
+
+          Includes all order statuses according to
+          the underlying fact table business logic.
+
+        type: simple
+        agg: sum
+        expr: net_revenue
+
+        config:
+          meta:
+            business_domain: sales
+            synonyms:
+              - net sales
+              - revenue after refunds
+              - total revenue
+
+      - name: total_estimated_gross_profit
+        label: Total Estimated Gross Profit
+
+        description: >
+          Sum of estimated gross profit.
+
+          Uses the existing estimated_gross_profit
+          calculation from fct_orders.
+
+        type: simple
+        agg: sum
+        expr: estimated_gross_profit
+
+        config:
+          meta:
+            business_domain: profitability
+            synonyms:
+              - gross profit
+              - estimated profit
 
   - name: fct_returns
     description: >

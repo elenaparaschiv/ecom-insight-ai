@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: time_spine
+    description: >
+      Daily calendar used by MetricFlow for time-based
+      aggregations and reporting.
+
+      Covers the EcomInsight AI raw data period from
+      2025-09-01 through 2026-12-31.
+
+      Grain: One row per calendar day.
+
+    time_spine:
+      standard_granularity_column: date_day
+
+    columns:
+      - name: date_day
+        description: >
+          Calendar date at daily granularity.
+          Contains one row for every day in the reporting period.
+        granularity: day
+        data_tests:
+          - not_null
+          - unique
