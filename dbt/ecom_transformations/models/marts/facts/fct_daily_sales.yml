@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: fct_daily_sales
+    description: >
+      Daily sales fact table containing completed-order
+      financial metrics and business targets.
+      One row per reporting date.
+
+    semantic_model:
+      enabled: true
+      name: daily_sales
+
+    agg_time_dimension: sales_date
+
+    columns:
+      - name: sales_date
+        description: "Reporting date"
+
+        entity:
+          name: daily_sales
+          type: primary
+
+        granularity: day
+
+        dimension:
+          type: time
+
+        data_tests:
+          - unique
+          - not_null
+
+      - name: total_orders
+        description: "Number of completed orders"
+
+        data_tests:
+          - not_null
+
+      - name: total_units
+        description: "Total purchased units"
+
+        data_tests:
+          - not_null
+
+      - name: gross_sales
+        description: "Daily gross sales"
+
+        data_tests:
+          - not_null
+
+      - name: discounts
+        description: "Daily discounts"
+
+        data_tests:
+          - not_null
+
+      - name: sales_amount
+        description: "Sales after discounts"
+
+        data_tests:
+          - not_null
+
+      - name: refunds
+        description: "Refunds attributed to original order date"
+
+        data_tests:
+          - not_null
+
+      - name: net_revenue
+        description: "Daily net revenue"
+
+        data_tests:
+          - not_null
+
+      - name: estimated_cogs
+        description: "Daily estimated product costs"
+
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: "Daily estimated gross profit"
+
+        data_tests:
+          - not_null
+
+      - name: target_orders
+        description: "Daily target order count"
+
+        data_tests:
+          - not_null
+
+      - name: target_net_sales
+        description: "Daily target sales amount"
+
+        data_tests:
+          - not_null

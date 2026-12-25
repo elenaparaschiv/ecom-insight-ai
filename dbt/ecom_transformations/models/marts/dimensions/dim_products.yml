@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: dim_products
+    description: >
+      Business-ready product dimension containing product
+      attributes, categories, prices and costs.
+
+      Grain: One row per product.
+
+    semantic_model:
+      enabled: true
+      name: products
+
+    columns:
+      - name: product_id
+        description: "Unique product identifier"
+
+        entity:
+          name: product
+          type: primary
+
+        data_tests:
+          - unique
+          - not_null
+
+      - name: product_name
+        description: "Product name"
+
+        dimension:
+          type: categorical
+
+        data_tests:
+          - not_null
+
+      - name: category
+        description: "Product category"
+
+        dimension:
+          type: categorical
+
+        data_tests:
+          - not_null
+
+      - name: list_price
+        description: "Current product list price"
+
+        data_tests:
+          - not_null
+
+      - name: unit_cost
+        description: "Current product acquisition cost"
+
+        data_tests:
+          - not_null

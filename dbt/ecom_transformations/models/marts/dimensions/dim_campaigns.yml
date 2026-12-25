@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: dim_campaigns
+    description: >
+      Business-ready marketing campaign dimension.
+      One row per campaign.
+
+    semantic_model:
+      enabled: true
+      name: campaigns
+
+    columns:
+      - name: campaign_id
+        description: "Unique campaign identifier"
+
+        entity:
+          name: campaign
+          type: primary
+
+        data_tests:
+          - unique
+          - not_null
+
+      - name: campaign_name
+        description: "Marketing campaign name"
+
+        dimension:
+          type: categorical
+
+        data_tests:
+          - not_null
+
+      - name: channel
+        description: "Marketing channel"
+
+        dimension:
+          type: categorical
+
+        data_tests:
+          - not_null
+
+      - name: start_date
+        description: "Campaign start date"
+
+        granularity: day
+
+        dimension:
+          type: time
+
+        data_tests:
+          - not_null
+
+      - name: end_date
+        description: "Campaign end date"
+
+        granularity: day
+
+        dimension:
+          type: time
+
+        data_tests:
+          - not_null
+
+      - name: spend
+        description: "Total campaign spending"
+
+        data_tests:
+          - not_null
