@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: >
+      Business-ready customer dimension containing current
+      customer attributes. One row per customer.
+
+    semantic_model:
+      enabled: true
+      name: customers
+
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier"
+
+        entity:
+          name: customer
+          type: primary
+
+        data_tests:
+          - unique
+          - not_null
+
+      - name: signup_date
+        description: "Customer registration date"
+
+        granularity: day
+
+        dimension:
+          type: time
+
+        data_tests:
+          - not_null
+
+      - name: country
+        description: "Customer country"
+
+        dimension:
+          type: categorical
+
+        data_tests:
+          - not_null
+
+      - name: acquisition_channel
+        description: "Original customer acquisition channel"
+
+        dimension:
+          type: categorical
+
+        data_tests:
+          - not_null

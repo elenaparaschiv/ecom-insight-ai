@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: fct_returns
+    description: >
+      Return-level fact table containing individual
+      return transactions and their original order context.
+
+    semantic_model:
+      enabled: true
+      name: returns
+
+    agg_time_dimension: return_date
+
+    columns:
+      - name: return_id
+        description: "Unique return identifier"
+
+        entity:
+          name: return
+          type: primary
+
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_item_id
+        description: "Returned order item"
+
+        entity:
+          name: order_item
+          type: foreign
+
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_order_items')
+                field: order_item_id
+
+      - name: order_id
+        description: "Original order identifier"
+
+        entity:
+          name: order
+          type: foreign
+
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+
+      - name: product_id
+        description: "Returned product identifier"
+
+        entity:
+          name: product
+          type: foreign
+
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+
+      - name: return_date
+        description: "Return transaction date"
+
+        granularity: day
+
+        dimension:
+          type: time
+
+        data_tests:
+          - not_null
+
+      - name: return_quantity
+        description: "Number of units returned"
+
+        data_tests:
+          - not_null
+
+      - name: refund_amount
+        description: "Refunded amount"
+
+        data_tests:
+          - not_null
