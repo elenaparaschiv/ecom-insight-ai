@@ -24,9 +24,6 @@ and period comparisons through an OpenAI-powered LangGraph agent.
 
 ![EcomInsight AI Streamlit Interface](documentation/images/streamlit-app_preview.png)
 
-_Local prototype. Multi-step business investigations and
-advanced analytical capabilities are under development._
-
 ## Explore the Project
 
 | Section                                                      | Description                                                                 |
@@ -40,7 +37,7 @@ advanced analytical capabilities are under development._
 ## Tech Stack
 
 | Component           | Technology                   | Purpose                                            | Status                    |
-| ------------------- | ---------------------------- | -------------------------------------------------- | ------------------------- | --- |
+| ------------------- | ---------------------------- | -------------------------------------------------- | ------------------------- |
 | Programming         | Python, SQL                  | Data generation, transformations, and analysis     | ✅ Implemented            |
 | Analytical Database | DuckDB                       | Analytical data storage and query processing       | ✅ Implemented            |
 | Data Transformation | dbt Core                     | Bronze, Silver, and Gold data modeling             | ✅ Implemented            |
@@ -49,5 +46,5 @@ advanced analytical capabilities are under development._
 | AI Integration      | Model Context Protocol (MCP) | Connect AI agents to governed business metrics     | ✅ Implemented            |
 | AI Framework        | LangGraph, LangChain         | Agent orchestration and tool execution             | ✅ Initial implementation |
 | LLM                 | OpenAI API                   | Natural-language interpretation and tool selection | ✅ Integrated             |
-| User Interface      | Streamlit                    | Conversational business analytics interface        | ✅ Initial implementation |     |
+| User Interface      | Streamlit                    | Conversational business analytics interface        | ✅ Initial implementation |
 | Cloud Deployment    | AWS                          | Hosting, automation, and monitoring                | 📋 Planned                |
