@@ -61,24 +61,44 @@ def list_dimensions(metric: str) -> str:
 @mcp.tool()
 def query_metric(
     metric: str,
-    group_by: str | None = None
-) -> str:
+    group_by: str | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    limit: int = 100
+) -> dict:
     """
     Purpose:
-        Execute a governed MetricFlow metric query.
+        Execute a validated MetricFlow query through MCP.
 
     Args:
         metric:
             Registered MetricFlow metric name.
 
         group_by:
-            Optional dimension used to group results.
+            Optional grouping dimension.
             Example: metric_time__month.
 
+        start_time:
+            Optional start date (YYYY-MM-DD).
+
+        end_time:
+            Optional end date (YYYY-MM-DD).
+
+        limit:
+            Maximum number of rows returned.
+            Default: 100. Maximum: 500.
+
     Returns:
-        MetricFlow query results.
+        Structured metric results, including query parameters,
+        row count, and data records.
     """
-    return execute_metric_query(metric, group_by)
+    return execute_metric_query(
+        metric=metric,
+        group_by=group_by,
+        start_time=start_time,
+        end_time=end_time,
+        limit=limit,
+    )
 
 
 # Start the MCP server only after all tools are registered.
