@@ -211,3 +211,139 @@ models:
             synonyms:
               - gross profit
               - estimated profit
+
+      - name: completed_orders
+        label: Completed Orders
+        description: >
+          Number of orders with status completed.
+          Excludes cancelled and failed orders.
+
+        type: simple
+        agg: count
+        expr: order_id
+
+        filter: |
+          {{ Dimension('order__order_status') }} = 'completed'
+
+        config:
+          meta:
+            business_domain: sales
+            grain: order
+            synonyms:
+              - completed order count
+              - successful orders
+
+      # ==========================================
+      # Sales and operational metrics
+      # ==========================================
+
+      - name: total_order_units
+        label: Total Order Units
+        description: >
+          Total purchased units recorded across orders.
+          Uses the existing total_units calculation
+          from fct_orders.
+
+        type: simple
+        agg: sum
+        expr: total_units
+
+        config:
+          meta:
+            business_domain: sales
+            grain: order
+            synonyms:
+              - purchased units
+              - order units
+
+      - name: total_discounts
+        label: Total Discounts
+        description: >
+          Total discounts recorded in fct_orders.
+
+        type: simple
+        agg: sum
+        expr: discounts
+
+        config:
+          meta:
+            business_domain: sales
+
+      - name: total_sales_amount
+        label: Total Sales Amount
+        description: >
+          Total sales after discounts and before refunds.
+
+        type: simple
+        agg: sum
+        expr: sales_amount
+
+        config:
+          meta:
+            business_domain: sales
+
+      - name: total_order_refunds
+        label: Total Order Refunds
+        description: >
+          Total refunds attributed to orders using
+          the existing fct_orders business logic.
+
+        type: simple
+        agg: sum
+        expr: refunds
+
+        config:
+          meta:
+            business_domain: returns
+
+      - name: total_estimated_cogs
+        label: Total Estimated COGS
+        description: >
+          Total estimated cost of goods sold.
+
+        type: simple
+        agg: sum
+        expr: estimated_cogs
+
+        config:
+          meta:
+            business_domain: profitability
+
+      # ==========================================
+      # Ratio metrics
+      # ==========================================
+
+      - name: average_order_value
+        label: Average Order Value
+        description: >
+          Average net revenue per completed order.
+          Calculated as total net revenue divided
+          by completed orders.
+
+        type: ratio
+        numerator: total_net_revenue
+        denominator: completed_orders
+
+        config:
+          meta:
+            business_domain: sales
+            synonyms:
+              - AOV
+              - average basket value
+
+      - name: estimated_gross_profit_margin
+        label: Estimated Gross Profit Margin
+        description: >
+          Estimated gross profit divided by net revenue.
+          Returns a decimal ratio, where 0.25 represents 25%.
+
+        type: ratio
+        numerator: total_estimated_gross_profit
+        denominator: total_net_revenue
+
+        config:
+          meta:
+            business_domain: profitability
+            synonyms:
+              - gross margin
+              - profit margin

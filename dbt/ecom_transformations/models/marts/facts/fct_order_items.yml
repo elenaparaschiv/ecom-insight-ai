@@ -122,3 +122,72 @@ models:
 
         data_tests:
           - not_null
+
+    metrics:
+      - name: total_order_items
+        label: Total Order Items
+        description: >
+          Number of order-item records.
+
+        type: simple
+        agg: count
+        expr: order_item_id
+
+        config:
+          meta:
+            business_domain: products
+            grain: order_item
+
+      - name: total_item_gross_sales
+        label: Total Item Gross Sales
+        description: >
+          Gross sales aggregated from order-item records.
+
+        type: simple
+        agg: sum
+        expr: gross_sales
+
+        config:
+          meta:
+            business_domain: products
+
+      - name: total_item_net_revenue
+        label: Total Item Net Revenue
+        description: >
+          Net revenue aggregated from order-item records.
+
+        type: simple
+        agg: sum
+        expr: net_revenue
+
+        config:
+          meta:
+            business_domain: products
+
+      - name: total_item_estimated_cogs
+        label: Total Item Estimated COGS
+        description: >
+          Estimated product costs aggregated
+          from order-item records.
+
+        type: simple
+        agg: sum
+        expr: estimated_cogs
+
+        config:
+          meta:
+            business_domain: profitability
+
+      - name: total_item_estimated_gross_profit
+        label: Total Item Estimated Gross Profit
+        description: >
+          Estimated gross profit aggregated
+          from order-item records.
+
+        type: simple
+        agg: sum
+        expr: estimated_gross_profit
+
+        config:
+          meta:
+            business_domain: profitability

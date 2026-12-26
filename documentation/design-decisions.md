@@ -51,19 +51,34 @@ Staging, intermediate, and Gold models isolate responsibilities, making business
 
 Testing is a key reason for using dbt: it allows data quality rules to live alongside transformation code and be checked repeatedly as models evolve.
 
-| Test type         | What it protects                    | EcomInsight AI example                         |
-| ----------------- | ----------------------------------- | ---------------------------------------------- |
-| `not_null`        | Required identifiers and attributes | Every order has an `order_id`                  |
-| `unique`          | Expected model grain                | One record per `order_id` in `fct_orders`      |
-| `relationships`   | Referential integrity               | Order customer keys map to customer records    |
-| `accepted_values` | Controlled business categories      | Valid order statuses                           |
-| Custom SQL tests  | Business-specific logic             | Financial consistency and reconciliation rules |
+The project implements both **generic and singular dbt data tests**.
+
+| Test type                      | What it protects                         | EcomInsight AI example                                             |
+| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------------ |
+| Generic: `not_null`            | Required identifiers and attributes      | Every order has an `order_id`                                      |
+| Generic: `unique`              | Expected model grain                     | One record per `order_id` in `fct_orders`                          |
+| Generic: `relationships`       | Referential integrity                    | Order customer keys map to customer records                        |
+| Generic: `accepted_values`     | Controlled business categories           | Valid order statuses                                               |
+| Singular: Business-rule tests  | Domain-specific data constraints         | Valid discounts, quantities, and refund amounts                    |
+| Singular: Reconciliation tests | Financial consistency across Gold models | Order versus item revenue, refunds, gross profit, and daily totals |
 
 **Tests across the pipeline:**
 
 - **Sources and staging:** Detect invalid or missing keys and unexpected values early.
 - **Intermediate:** Check business rules and the outputs of joins or calculations.
 - **Gold:** Protect fact grain and relationships, and reconcile financial totals.
+
+**Financial reconciliation:**
+
+Five singular SQL tests validate financial consistency across the Gold layer:
+
+- Order-level versus item-level financial totals.
+- Refund amounts across orders and returns.
+- Estimated gross profit against revenue and costs.
+- Completed orders against daily aggregates.
+- Order-level versus daily net revenue.
+
+These tests return failing records when reconciliation differences exceed the configured tolerance.
 
 **Benefits:**
 
@@ -73,13 +88,15 @@ Testing is a key reason for using dbt: it allows data quality rules to live alon
 4. **Trustworthy downstream metrics:** MetricFlow and the planned AI agent can rely on tested Gold data rather than unchecked calculations.
 5. **Automation readiness:** Tests can become CI/CD quality gates when GitHub Actions is introduced.
 
-The project has previously run source, staging, intermediate, and Gold tests successfully. Exact pass counts should be taken from the latest `dbt test` output rather than treated as permanent totals.
+The current dbt test0 data tests\*\*, covering source, staging, intermediate, and Gold models, including business-rule and financial reconciliation checks.
+
+All 170 tests passed in the latest full validation run.
 
 ```bash
 dbt test
 ```
 
-A passing test suite validates its configured assertions; it does not guarantee that every possible business error has been detected.
+Test counts and results reflect the current implementation and may change as the project evolves. A passing test suite validates its configured assertions; it does not guarantee that every possible business error has been detected.
 
 ### Documentation and Lineage
 
@@ -102,18 +119,29 @@ Dimensional modeling simplifies analytical aggregation compared with repeatedly 
 
 ## dbt MetricFlow
 
-MetricFlow was selected to provide **one authoritative definition of each business metric** for downstream analytics and future AI applications.
+MetricFlow was selected to provide **governed, reusable business metric definitions** for downstream analytics and future AI applications.
 
-- **Entities:** Business identifiers and relationships.
-- **Dimensions:** Attributes for filtering and grouping.
-- **Metrics:** Standardized calculations.
-- **Time dimensions:** Consistent period-based analysis.
+The implementation uses the **dbt v1.12+ model-embedded semantic specification**, with semantic definitions maintained alongside the Gold models.
+
+The current semantic layer includes:
+
+- **7 semantic models** covering Gold facts and dimensions.
+- **27 business metrics**, including simple, ratio, and derived metrics.
+- **Entities and dimensions** defining analytical relationships and available breakdowns.
+- **Time dimensions and a time spine** supporting time-based analysis.
+- **Validated cross-model queries**, including revenue by customer acquisition channel and marketing campaign.
+
+MetricFlow has been successfully executed against the project's local DuckDB database. Semantic configuration validation completed without errors or warnings, and selected financial metrics have been reconciled against Gold SQL calculations.
 
 ### AI Integration
 
-The planned MCP interface will expose approved metric definitions and queries to the AI agent. For example, a question about September net revenue should resolve to the governed `net_revenue` definition rather than an LLM-generated financial formula.
+The planned MCP interface will expose approved metric definitions and queries to the AI agent.
 
-This separates metric logic from AI reasoning and reduces inconsistent calculations across consumers. **MetricFlow integration remains in progress**, and execution compatibility with the current DuckDB setup still needs validation.
+For example, a question about September net revenue can use the governed `total_net_revenue` metric instead of relying on an LLM-generated financial calculation.
+
+This separates metric definitions from AI reasoning and reduces the risk of inconsistent calculations across consumers.
+
+**The MetricFlow foundation is implemented and validated. Advanced metrics, MCP integration, and the AI agent remain planned work.**
 
 ## References
 
