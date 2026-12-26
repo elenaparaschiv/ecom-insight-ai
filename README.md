@@ -16,24 +16,25 @@ Identifying the drivers behind these changes requires analysts to combine multip
 
 ## Explore the Project
 
-| Section                                                      | Description                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| [Business Problem](documentation/business-problem.md)        | September revenue decline, investigation, and key findings.              |
-| [Solution Architecture](documentation/architecture.md)       | Medallion architecture, dbt, DuckDB, MetricFlow, and AI integration.     |
-| [Design Decisions](documentation/design-decisions.md)        | Technology choices, data modeling, trade-offs, and scalability.          |
-| [AI Agent](documentation/agent-lifecycle.md)                 | Planned AI-driven investigations using MCP and trusted business metrics. |
-| [Challenges & Key Learnings](documentation/key-learnings.md) | Engineering challenges, solutions, and architectural learnings.          |
+| Section                                                      | Description                                                                 |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| [Business Problem](documentation/business-problem.md)        | September revenue decline, investigation, and key findings.                 |
+| [Solution Architecture](documentation/architecture.md)       | Medallion architecture, dbt, DuckDB, MetricFlow, and AI integration.        |
+| [Design Decisions](documentation/design-decisions.md)        | Technology choices, data modeling, trade-offs, and scalability.             |
+| [AI Agent](documentation/agent-lifecycle.md)                 | LLM integration, MCP tool execution, and AI-driven business investigations. |
+| [Challenges & Key Learnings](documentation/key-learnings.md) | Engineering challenges, solutions, and architectural learnings.             |
 
 ## Tech Stack
 
-| Component           | Technology                       | Purpose                                            | Status         |
-| ------------------- | -------------------------------- | -------------------------------------------------- | -------------- |
-| Programming         | Python, SQL                      | Data generation, transformations, and analysis     | ✅ Implemented |
-| Analytical Database | DuckDB                           | Analytical data storage and query processing       | ✅ Implemented |
-| Data Transformation | dbt Core                         | Bronze, Silver, and Gold data modeling             | ✅ Implemented |
-| Data Quality        | dbt Tests                        | Data validation and financial reconciliation       | ✅ Implemented |
-| Semantic Layer      | dbt MetricFlow                   | Centralized business metrics and semantic modeling | 🔄 In Progress |
-| AI Integration      | Model Context Protocol (MCP)     | Connect AI agents to trusted business metrics      | 📋 Planned     |
-| AI Framework        | LangGraph                        | AI agent orchestration and business investigations | 📋 Planned     |
-| LLM                 | Ollama                           | Local language model inference                     | 📋 Planned     |
-| Cloud Actions       | Automated testing and deployment | 📋 Planned                                         |
+| Component           | Technology                   | Purpose                                            | Status                    |
+| ------------------- | ---------------------------- | -------------------------------------------------- | ------------------------- |
+| Programming         | Python, SQL                  | Data generation, transformations, and analysis     | ✅ Implemented            |
+| Analytical Database | DuckDB                       | Analytical data storage and query processing       | ✅ Implemented            |
+| Data Transformation | dbt Core                     | Bronze, Silver, and Gold data modeling             | ✅ Implemented            |
+| Data Quality        | dbt Tests                    | Data validation and financial reconciliation       | ✅ Implemented            |
+| Semantic Layer      | dbt MetricFlow               | Governed business metrics and semantic modeling    | ✅ Implemented            |
+| AI Integration      | Model Context Protocol (MCP) | Connect AI agents to governed business metrics     | ✅ Implemented            |
+| AI Framework        | LangGraph, LangChain         | Agent orchestration and tool execution             | ✅ Initial implementation |
+| LLM                 | OpenAI API                   | Natural-language interpretation and tool selection | ✅ Integrated             |
+| User Interface      | Streamlit                    | Conversational business analytics interface        | 📋 Planned                |
+| Cloud Deployment    | AWS                          | Hosting, automation, and monitoring                | 📋 Planned                |
