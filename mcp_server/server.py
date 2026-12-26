@@ -14,7 +14,7 @@ Transport:
     stdio (local MCP communication)
 """
 
-from mcp.server import MCPServer
+from mcp.server import FastMCP
 
 from mcp_server.metricflow_client import (
     list_metrics as get_metrics,
@@ -24,7 +24,7 @@ from mcp_server.metricflow_client import (
 
 
 # Initialize the MCP server.
-mcp = MCPServer("ecom-insight-ai")
+mcp = FastMCP("ecom-insight-ai")
 
 
 @mcp.tool()

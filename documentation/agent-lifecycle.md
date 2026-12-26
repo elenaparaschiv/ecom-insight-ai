@@ -1,43 +1,39 @@
-# AI agent lifecycle (planned design)
+# AI Agent Lifecycle
 
-[Back to README](../README.md) · [Architecture](architecture.md)
+[Back to README](../README.md) · [Solution Architecture](architecture.md)
 
-## Request-to-answer lifecycle
+## Overview
+
+EcomInsight AI integrates an OpenAI-powered LangGraph agent with a
+governed dbt MetricFlow semantic layer through Model Context Protocol (MCP).
+
+The agent interprets natural-language business questions, selects
+available MCP tools, retrieves validated business metrics, and generates
+evidence-based responses.
+
+The initial end-to-end integration has been successfully tested locally.
+
+## Request-to-Answer Lifecycle
 
 ```mermaid
 sequenceDiagram
-  actor User
-  participant Agent as AI agent
-  participant MCP as MCP server
-  participant MF as MetricFlow
-  participant DB as Supported query engine
-  User->>Agent: Why did sales decline in September?
-  Agent->>MCP: list_metrics / search_metrics
-  MCP-->>Agent: Approved metric definitions
-  Agent->>MCP: list_dimensions(metric)
-  MCP-->>Agent: Allowed breakdowns
-  Agent->>MCP: query_metric(metric, period, dimensions)
-  MCP->>MF: Validated semantic query
-  MF->>DB: Generated SQL
-  DB-->>MF: Aggregated results
-  MF-->>MCP: Metric results
-  MCP-->>Agent: Structured values + definitions
-  Agent-->>User: Evidence, caveats and next investigations
+    actor User
+    participant Agent as LangGraph Agent
+    participant LLM as OpenAI LLM
+    participant MCP as MCP Server
+    participant MF as dbt MetricFlow
+    participant DB as DuckDB
+
+    User->>Agent: Ask business question
+    Agent->>LLM: Interpret question and available tools
+    LLM-->>Agent: Select MCP tool
+    Agent->>MCP: Execute tool request
+    MCP->>MF: Validate and execute metric query
+    MF->>DB: Execute generated SQL
+    DB-->>MF: Aggregated results
+    MF-->>MCP: Metric results
+    MCP-->>Agent: Structured JSON response
+    Agent->>LLM: Interpret retrieved data
+    LLM-->>Agent: Generate business explanation
+    Agent-->>User: Evidence-based answer
 ```
-
-This is a **target sequence, not a verified running implementation**. DuckDB is the current local engine, but the MetricFlow query backend must be proven compatible or changed to a supported platform.
-
-## Proposed MCP tool contract
-
-- `list_metrics()`: return metric names, descriptions and business definitions.
-- `search_metrics(query)`: rank candidates by exact names, aliases and semantic similarity; clarify ambiguous terms such as “earnings.”
-- `list_dimensions(metric)`: expose only compatible dimensions and time grains.
-- `query_metric(metric, dimensions, filters, time_range)`: validate against an allowlist, execute via semantic engine and return provenance.
-
-## Safety and evaluation
-
-The server should enforce read-only access, query limits, audit logging, access controls and metric allowlists. The agent must distinguish a statistical decomposition from causal proof. Evaluate against known answers and measure latency and analyst effort before claiming time savings. Automated business changes would require explicit approvals.
-
-References: [MCP specification](https://modelcontextprotocol.io/) · [MetricFlow](https://docs.getdbt.com/docs/build/about-metricflow).
-
-_Visual in this file was generated with Microsoft Copilot._
