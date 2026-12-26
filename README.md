@@ -14,6 +14,19 @@ Identifying the drivers behind these changes requires analysts to combine multip
 
 **EcomInsight AI aims to automate these investigations using AI agents, enabling faster, data-driven business decisions.**
 
+## Application Preview
+
+EcomInsight AI provides a conversational interface for exploring
+business performance using governed metrics from dbt MetricFlow.
+
+The local prototype demonstrates natural-language metric queries
+and period comparisons through an OpenAI-powered LangGraph agent.
+
+![EcomInsight AI Streamlit Interface](documentation/images/streamlit-app_preview.png)
+
+_Local prototype. Multi-step business investigations and
+advanced analytical capabilities are under development._
+
 ## Explore the Project
 
 | Section                                                      | Description                                                                 |
