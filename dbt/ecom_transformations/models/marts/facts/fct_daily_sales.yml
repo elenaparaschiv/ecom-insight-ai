@@ -95,3 +95,109 @@ models:
 
         data_tests:
           - not_null
+
+    metrics:
+      - name: total_target_orders
+        label: Total Target Orders
+        description: >
+          Sum of daily target order counts.
+
+        type: simple
+        agg: sum
+        expr: target_orders
+
+        config:
+          meta:
+            business_domain: targets
+
+      - name: total_target_net_sales
+        label: Total Target Net Sales
+        description: >
+          Sum of daily net sales targets.
+
+        type: simple
+        agg: sum
+        expr: target_net_sales
+
+        config:
+          meta:
+            business_domain: targets
+
+      - name: daily_actual_net_revenue
+        label: Daily Actual Net Revenue
+        description: >
+          Actual net revenue aggregated from daily sales records.
+          Intended for comparison with daily sales targets.
+
+        type: simple
+        agg: sum
+        expr: net_revenue
+
+        config:
+          meta:
+            business_domain: targets
+
+      - name: daily_completed_orders
+        label: Daily Completed Orders
+        description: >
+          Sum of completed orders from daily sales records.
+
+        type: simple
+        agg: sum
+        expr: total_orders
+
+        config:
+          meta:
+            business_domain: targets
+
+      # ==========================================
+      # Target performance metrics
+      # ==========================================
+
+      - name: revenue_target_attainment
+        label: Revenue Target Attainment
+        description: >
+          Actual daily net revenue divided by
+          the corresponding net sales target.
+          Returns a decimal ratio.
+
+        type: ratio
+        numerator: daily_actual_net_revenue
+        denominator: total_target_net_sales
+
+        config:
+          meta:
+            business_domain: targets
+
+      - name: revenue_target_variance
+        label: Revenue Target Variance
+        description: >
+          Difference between actual net revenue
+          and the net sales target.
+          Positive values indicate performance above target.
+
+        type: derived
+        expr: daily_actual_net_revenue - total_target_net_sales
+
+        input_metrics:
+          - name: daily_actual_net_revenue
+          - name: total_target_net_sales
+
+        config:
+          meta:
+            business_domain: targets
+
+      - name: order_target_attainment
+        label: Order Target Attainment
+        description: >
+          Actual completed orders divided by
+          the target number of orders.
+          Returns a decimal ratio.
+
+        type: ratio
+        numerator: daily_completed_orders
+        denominator: total_target_orders
+
+        config:
+          meta:
+            business_domain: targets

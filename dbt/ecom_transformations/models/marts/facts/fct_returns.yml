@@ -88,3 +88,46 @@ models:
 
         data_tests:
           - not_null
+
+    metrics:
+      - name: total_returns
+        label: Total Returns
+        description: >
+          Number of return transactions.
+          Each return_id represents one return record.
+
+        type: simple
+        agg: count
+        expr: return_id
+
+        config:
+          meta:
+            business_domain: returns
+            grain: return
+
+      - name: total_returned_units
+        label: Total Returned Units
+        description: >
+          Total quantity of returned products.
+
+        type: simple
+        agg: sum
+        expr: return_quantity
+
+        config:
+          meta:
+            business_domain: returns
+
+      - name: total_return_refunds
+        label: Total Return Refunds
+        description: >
+          Total refund amount recorded in return transactions.
+          Uses return_date as the default aggregation time.
+
+        type: simple
+        agg: sum
+        expr: refund_amount
+
+        config:
+          meta:
+            business_domain: returns
